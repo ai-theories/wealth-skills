@@ -18,11 +18,15 @@ const read = (file) => fs.readFileSync(path.join(out, file), 'utf8');
 const index = read('index.html');
 const meta = (attr, name) => index.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1];
 
-test('Site: The Build Publishes Only The Dashboard, Engines And Discovery Files', () => {
+test('Site: The Build Publishes Only The Dashboard, Its Pages, Engines And Discovery Files', () => {
   const files = fs.readdirSync(out).sort();
-  assert.deepEqual(files, ['.nojekyll', `${INDEXNOW_KEY}.txt`, '404.html', 'catalog.json', 'index.html', 'llms-full.txt', 'llms.txt', 'og-image.png', 'robots.txt', 'sitemap.xml', 'src'].sort());
+  assert.deepEqual(files, ['.nojekyll', `${INDEXNOW_KEY}.txt`, '404.html', 'assets', 'catalog', 'catalog.json', 'compare', 'index.html', 'llms-full.txt', 'llms.txt', 'og-image.png', 'robots.txt', 'sitemap.xml', 'skills', 'src'].sort());
   assert.deepEqual(fs.readdirSync(path.join(out, 'src')), ['engines']);
   assert.ok(fs.readdirSync(path.join(out, 'src', 'engines')).every(f => f.endsWith('.js')));
+  assert.deepEqual(fs.readdirSync(path.join(out, 'assets')), ['pages.css']);
+  // tests/pages.test.js covers what is inside the generated pages.
+  const packs = fs.readdirSync(path.join(root, 'skills')).filter(name => fs.existsSync(path.join(root, 'skills', name, 'SKILL.md')));
+  assert.deepEqual(fs.readdirSync(path.join(out, 'skills')).sort(), ['index.html', ...packs].sort());
 });
 
 test('Site: The Page Has A Title, Description, Canonical URL And Social Cards', () => {

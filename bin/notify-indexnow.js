@@ -10,7 +10,7 @@
 
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { SITE_URL, INDEXNOW_KEY } from './build-site.js';
+import { SITE_URL, INDEXNOW_KEY, buildSitemap } from './build-site.js';
 
 const ENDPOINT = 'https://api.indexnow.org/indexnow';
 
@@ -21,7 +21,8 @@ export function indexNowRequest() {
     key: INDEXNOW_KEY,
     // The key file lives under the project path, which scopes the notification to URLs under it.
     keyLocation: `${SITE_URL}${INDEXNOW_KEY}.txt`,
-    urlList: [SITE_URL, `${SITE_URL}llms.txt`, `${SITE_URL}llms-full.txt`]
+    // Taken from the sitemap, so a page added to the site is announced without touching this file.
+    urlList: [...buildSitemap().matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1])
   };
 }
 

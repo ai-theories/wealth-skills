@@ -297,6 +297,9 @@
     .hint { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
     .tool-index { max-height: 260px; overflow-y: auto; font-size: 12px; color: var(--text-muted); }
     .tool-index code { color: var(--accent-emerald); }
+    .pack-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+    .pack-links a { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-card); color: var(--text-muted); border-radius: 999px; padding: 5px 12px; font-size: 12.5px; text-decoration: none; text-transform: capitalize; }
+    .pack-links a:hover, .pack-links a:focus { color: var(--text-main); border-color: var(--accent-gold); }
     .skip-link { position: absolute; left: -9999px; top: 0; }
     .skip-link:focus { left: 8px; top: 8px; z-index: 50; background: var(--bg-card); border: 1px solid var(--border-card); color: var(--text-main); padding: 8px 14px; border-radius: 8px; text-decoration: none; }
     .site-footer { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border-card); color: var(--text-muted); font-size: 12px; }
@@ -330,6 +333,11 @@
     <h2 id="intro-title">Wealth management and investing skills for Claude and other AI agents</h2>
     <p>Wealth Skills is an open-source set of <strong>Claude skills for wealth management</strong>: skill packs, calculation code and MCP tools that turn Claude, Claude Code, Codex and Cursor into capable assistants for financial advisors, family offices and investment teams. Ask a question in the chat below and it runs the matching skill in front of you, with no sign-up and no API key. These investing skills and wealth skills help with tax and retirement planning, portfolio risk and performance, trade preparation, onboarding, compliance and fund operations. Every figure on this page comes from the same zero-dependency JavaScript engines the <a href="https://github.com/ai-theories/wealth-skills#cli">CLI</a> and <a href="https://github.com/ai-theories/wealth-skills#mcp-servers">MCP servers</a> run. Nothing leaves your browser, nothing is traded, and every result is for a licensed professional to review.</p>
   </section>
+
+  <!-- Rewritten from the skill packs by bin/build-site.js; the placeholder keeps the page valid on its own. -->
+  <nav class="pack-links" aria-label="Skill packs">
+    <a href="skills/">All skill packs</a>
+  </nav>
 
   <!-- Navigation Tabs -->
   <nav class="tabs-nav" aria-label="Calculators">

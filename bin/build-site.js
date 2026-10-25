@@ -4,6 +4,10 @@
  * Assembles the GitHub Pages site into a directory (default _site):
  *
  *   index.html          the dashboard, with its structured data, heading anchors and social metadata
+ *   skills/             an index of the skill packs and a page per pack, built from the SKILL.md files
+ *   catalog/            every catalog resource with its pack and coverage tier
+ *   compare/            what this library does and does not do, against the alternatives
+ *   assets/pages.css    the styling those pages share
  *   404.html            a small not-found page that links home
  *   src/engines/*.js    the browser-safe engine modules the dashboard imports
  *   robots.txt          allows everything, names the answer-engine crawlers and points at llms.txt
@@ -29,6 +33,7 @@ import { fileURLToPath } from 'url';
 import { listCapabilities } from '../src/engines/guidance.js';
 import { LIBRARY_VERSION } from '../src/engines/audit.js';
 import { WEALTH_TOOLS } from '../src/engines/tools.js';
+import { buildPages } from './site-pages.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE_URL = 'https://ai-theories.github.io/wealth-skills/';
@@ -129,6 +134,9 @@ export function buildLlmsTxt() {
     '## Links',
     '',
     `- [Interactive calculators](${SITE_URL}): the engines running in the browser`,
+    `- [Skill packs](${SITE_URL}skills/): a page per pack, with its commands, limits and catalog coverage`,
+    `- [Capability catalog](${SITE_URL}catalog/): every resource with its pack and coverage tier`,
+    `- [How it compares](${SITE_URL}compare/): what this library does and does not do`,
     `- [Source code and README](${REPO_URL}): installation, journeys and guardrails`,
     `- [Full documentation for LLMs](${SITE_URL}llms-full.txt): README and every skill pack in one file`,
     `- [MCP and agent setup](${REPO_URL}/blob/main/docs/AGENT_INTEGRATION.md)`,
@@ -356,11 +364,43 @@ export function buildStructuredData(html, lastmod = lastModified()) {
   };
 }
 
+/** Everything bin/site-pages.js builds its pages from. Assembled once, so no page reads its own facts. */
+export function pageContext(lastmod = lastModified()) {
+  const pkg = packageJson();
+  return {
+    siteUrl: SITE_URL,
+    repoUrl: REPO_URL,
+    orgUrl: ORG_URL,
+    version: LIBRARY_VERSION,
+    licenseUrl: `https://opensource.org/licenses/${pkg.license}`,
+    lastmod,
+    codeTiers: CODE_TIERS,
+    packs: packs(),
+    capabilities: listCapabilities(),
+    catalog: catalogData().catalog,
+    toolCount: WEALTH_TOOLS.length
+  };
+}
+
 const STRUCTURED_DATA_TAG = /<script type="application\/ld\+json" id="structured-data">[\s\S]*?<\/script>/;
+
+const PACK_LINKS_TAG = /<nav class="pack-links"[^>]*>[\s\S]*?<\/nav>/;
+
+/** The link list the dashboard carries to the generated pages, written from the packs themselves. */
+export function buildPackLinks() {
+  const links = [
+    `<a href="skills/">All ${packs().length} skill packs</a>`,
+    ...packs().map(pack => `<a href="skills/${pack.name}/">${pack.name.replace(/^wealth-/, '').replace(/-/g, ' ')}</a>`),
+    '<a href="catalog/">Capability catalog</a>',
+    '<a href="compare/">How it compares</a>'
+  ];
+  return `<nav class="pack-links" aria-label="Skill packs">\n    ${links.join('\n    ')}\n  </nav>`;
+}
 
 /** The dashboard with its heading anchors and its generated structured data filled in. */
 export function buildIndexHtml() {
-  const html = withHeadingIds(fs.readFileSync(path.join(root, 'dashboard.html'), 'utf8'));
+  const html = withHeadingIds(fs.readFileSync(path.join(root, 'dashboard.html'), 'utf8'))
+    .replace(PACK_LINKS_TAG, () => buildPackLinks());
   if (!STRUCTURED_DATA_TAG.test(html)) throw new Error('dashboard.html has no structured-data script tag to fill in');
   // `<` is escaped so no page text can close the script element early.
   const json = JSON.stringify(buildStructuredData(html), null, 2).replace(/</g, '\\u003c');
@@ -368,7 +408,8 @@ export function buildIndexHtml() {
 }
 
 export function buildSitemap(lastmod = lastModified()) {
-  const urls = [SITE_URL, `${SITE_URL}llms.txt`, `${SITE_URL}llms-full.txt`, `${SITE_URL}catalog.json`];
+  const pages = buildPages(pageContext(lastmod)).map(page => `${SITE_URL}${page.path}`);
+  const urls = [SITE_URL, ...pages, `${SITE_URL}llms.txt`, `${SITE_URL}llms-full.txt`, `${SITE_URL}catalog.json`];
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -436,6 +477,14 @@ export function buildSite(outDir = path.join(root, '_site')) {
   fs.copyFileSync(path.join(root, 'site', 'og-image.png'), path.join(outDir, 'og-image.png'));
   // The Dataset in the page's structured data names this file as its distribution, so publish it.
   fs.copyFileSync(path.join(root, 'catalog', 'catalog.json'), path.join(outDir, 'catalog.json'));
+
+  // A page per skill pack, the catalog and the comparison, each with its own metadata and anchors.
+  fs.mkdirSync(path.join(outDir, 'assets'), { recursive: true });
+  fs.copyFileSync(path.join(root, 'site', 'pages.css'), path.join(outDir, 'assets', 'pages.css'));
+  for (const page of buildPages(pageContext())) {
+    fs.mkdirSync(path.join(outDir, page.path), { recursive: true });
+    fs.writeFileSync(path.join(outDir, page.path, 'index.html'), page.html);
+  }
   fs.writeFileSync(path.join(outDir, '404.html'), build404());
   fs.writeFileSync(path.join(outDir, 'robots.txt'), buildRobots());
   fs.writeFileSync(path.join(outDir, 'sitemap.xml'), buildSitemap());
