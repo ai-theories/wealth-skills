@@ -1,5 +1,7 @@
 # wealth-skills
 
+Part of [ai-theories](https://ai-theories.github.io/), open-source AI finance research systems. Project site: [Wealth Skills](https://ai-theories.github.io/wealth-skills/).
+
 **Claude skills and AI agent skills for US wealth management and investing.** wealth-skills is an open-source set of wealth skills and investing skills that gives Claude, Claude Code, Codex, Cursor and other AI agents the workflow knowledge and calculation tools to help advisors with financial planning, portfolios, trading, client onboarding, compliance, CRM, research and family-office work, with guardrails built in for a regulated industry.
 
 It has three parts that work together:

@@ -260,7 +260,7 @@ ${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 2)
 ${body}
   </main>
   <footer class="site-footer">
-    <p>MIT licensed &middot; v${context.version} &middot; Not investment, tax or legal advice. Results are for review by a licensed professional. &middot; <a href="${context.repoUrl}">GitHub</a> &middot; <a href="${context.siteUrl}llms.txt">llms.txt</a></p>
+    <p>MIT licensed &middot; v${context.version} &middot; Not investment, tax or legal advice. Results are for review by a licensed professional. &middot; <a href="${context.repoUrl}">GitHub</a> &middot; <a href="${context.siteUrl}llms.txt">llms.txt</a> &middot; <a href="https://ai-theories.github.io/">Part of ai-theories</a></p>
   </footer>
 </body>
 </html>

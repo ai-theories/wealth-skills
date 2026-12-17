@@ -133,6 +133,7 @@ export function buildLlmsTxt() {
     '',
     '## Links',
     '',
+    `- [ai-theories home](https://ai-theories.github.io/): all ai-theories open-source AI finance projects`,
     `- [Interactive calculators](${SITE_URL}): the engines running in the browser`,
     `- [Skill packs](${SITE_URL}skills/): a page per pack, with its commands, limits and catalog coverage`,
     `- [Capability catalog](${SITE_URL}catalog/): every resource with its pack and coverage tier`,
